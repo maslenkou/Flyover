@@ -7,8 +7,40 @@ struct RefreshFlight: AppIntent {
     static var isDiscoverable: Bool { false }
 
     func perform() async throws -> some IntentResult {
-        WidgetCenter.shared.reloadTimelines(ofKind: "FlyoverWidget")
+        // WidgetKit requests a fresh timeline when this intent returns.
         return .result()
+    }
+}
+
+// WidgetKit shows the optimistic on-state until the refreshed timeline arrives.
+private struct RefreshStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            Group {
+                if configuration.isOn {
+                    if #available(macOS 15, *) {
+                        Image(systemName: "circle.dashed")
+                            .symbolEffect(.rotate.clockwise, options: .repeating)
+                    } else {
+                        Image(systemName: "circle.dashed")
+                            .symbolEffect(.pulse, options: .repeating)
+                    }
+                } else {
+                    Image(systemName: "arrow.clockwise")
+                }
+            }
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 24, height: 24)
+            .background(.black.opacity(0.42), in: Circle())
+            .frame(width: 32, height: 32)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(configuration.isOn)
+        .accessibilityLabel(configuration.isOn ? "Refreshing nearby flight" : "Refresh nearby flight")
     }
 }
 
@@ -42,17 +74,10 @@ struct FlyoverWidget: Widget {
         StaticConfiguration(kind: "FlyoverWidget", provider: Provider()) { entry in
             FlightCard(flight: entry)
                 .overlay(alignment: .topTrailing) {
-                    Button(intent: RefreshFlight()) {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 24, height: 24)
-                            .background(.black.opacity(0.42), in: Circle())
-                            .frame(width: 32, height: 32)
-                            .contentShape(Rectangle())
+                    Toggle(isOn: false, intent: RefreshFlight()) {
+                        Text("Refresh nearby flight")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Refresh nearby flight")
+                    .toggleStyle(RefreshStyle())
                     .padding(8)
                 }
                 .overlay(alignment: .bottomTrailing) {

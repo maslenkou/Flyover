@@ -214,15 +214,23 @@ struct Reading: Codable {
         return record?.route
     }
 
-    static func background(_ position: CLLocationCoordinate2D) async -> NSImage? {
+    static func mapMetersPerPoint(distance: CLLocationDistance) -> Double {
+        let localWidth = min(25_000, 11_000 + max(0, distance - 5_000) * 2.8)
+        let regionalWidth = max(0, min(distance, 50_000) - 10_000) * 3
+        return (localWidth + regionalWidth) / 344
+    }
+
+    static func background(_ position: CLLocationCoordinate2D, distance: CLLocationDistance) async -> NSImage? {
         let options = MKMapSnapshotter.Options()
-        let scale = MKMapPointsPerMeterAtLatitude(position.latitude) * 32
+        let scale = MKMapPointsPerMeterAtLatitude(position.latitude) * mapMetersPerPoint(distance: distance)
         let point = MKMapPoint(position)
         options.mapRect = MKMapRect(x: point.x - 276 * scale, y: point.y - 84 * scale,
                                     width: 344 * scale, height: 164 * scale)
         options.size = CGSize(width: 344, height: 164)
         options.appearance = NSAppearance(named: .aqua)
-        options.pointOfInterestFilter = .excludingAll
+        let configuration = MKStandardMapConfiguration(emphasisStyle: .default)
+        configuration.pointOfInterestFilter = .excludingAll
+        options.preferredConfiguration = configuration
         return try? await MKMapSnapshotter(options: options).start().image
     }
 
@@ -245,7 +253,7 @@ struct Reading: Codable {
             return Reading(message: "No aircraft nearby")
         }
         let observed = Date().addingTimeInterval(-(plane.seen_pos ?? 0))
-        async let snapshot = background(position.coordinate)
+        async let snapshot = background(position.coordinate, distance: meters)
         let match = await route(for: plane.callsign)
         let distance = meters < 500 ? "<1 km" : "\(Int((meters / 1000).rounded())) km"
         let approximate = location.horizontalAccuracy > 3000 || abs(location.timestamp.timeIntervalSinceNow) >= 300
