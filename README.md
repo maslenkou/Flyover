@@ -1,12 +1,23 @@
-# Flyover
+<h1 align="center">Flyover</h1>
 
-Flyover is a macOS widget that shows the nearest aircraft on a map, along with its callsign, altitude, distance, and direction from you. When route data is available, you’ll also see the departure and destination airports.
+<p align="center">See what’s flying overhead with a widget for your Mac.</p>
+
+<p align="center">
+  <strong><a href="https://github.com/maslenkou/Flyover/releases/latest">Download for macOS</a></strong>
+  &nbsp; · &nbsp; <a href="#get-started">Get started</a>
+  &nbsp; · &nbsp; <a href="#build-from-source">Build from source</a>
+</p>
+
+![Flyover showing American Airlines flight AAL1 from New York to Los Angeles over Manhattan](docs/gh-hero.png)
+
+Flyover maps the nearest aircraft and shows its callsign, altitude, distance, and direction from you. When route data is available, you’ll also see where it took off and where it’s headed.
 
 ## Get started
 
-1. Open Flyover on macOS 14 or later and click **Use My Location**.
-2. Control-click the desktop, choose **Edit Widgets**, and add **Flyover**.
-3. Allow location access for the widget when prompted.
+1. Unzip the download and drag **Flyover** to **Applications**.
+2. Open Flyover on macOS 14 or later and click **Use My Location**.
+3. Control-click the desktop, choose **Edit Widgets**, and add **Flyover**.
+4. Allow location access for the widget when prompted.
 
 Click the refresh arrow for a fresh reading or the callsign to follow the aircraft on [ADSB.lol](https://adsb.lol/). Flyover requests an update every hour. macOS controls the exact timing.
 
