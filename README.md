@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/Flyover-Graphite.svg" width="112" height="112" alt="">
+</p>
+
 <h1 align="center">Flyover</h1>
 
 <p align="center">See what’s flying overhead with a widget for your Mac.</p>

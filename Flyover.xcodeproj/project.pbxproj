@@ -256,6 +256,7 @@
 				<string>B97580B8495D45F4B90BB969</string>
 				<string>0A11B5E9787A4B9A893141EB</string>
 				<string>103781B868074B679B69E8FB</string>
+				<string>6D42B9D2C6EE4846B88EA102</string>
 			</array>
 			<key>isa</key>
 			<string>PBXResourcesBuildPhase</string>
@@ -281,6 +282,7 @@
 				<string>C85ACF9DE1874B418404B4E7</string>
 				<string>BC77FDD2E2AAC13F87CA018F</string>
 				<string>390F762AFCEC4FB4BBE683E7</string>
+				<string>6D42B9D2C6EE4846B88EA101</string>
 			</array>
 			<key>isa</key>
 			<string>PBXGroup</string>
@@ -701,6 +703,24 @@
 			<string>Flyover.app</string>
 			<key>sourceTree</key>
 			<string>BUILT_PRODUCTS_DIR</string>
+		</dict>
+		<key>6D42B9D2C6EE4846B88EA101</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>image.icns</string>
+			<key>path</key>
+			<string>Flyover/Flyover.icns</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>6D42B9D2C6EE4846B88EA102</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+			<key>fileRef</key>
+			<string>6D42B9D2C6EE4846B88EA101</string>
 		</dict>
 	</dict>
 	<key>rootObject</key>
