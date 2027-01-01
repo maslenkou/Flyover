@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="250" viewBox="0 0 240 250" role="img" aria-labelledby="title">
+  <title id="title">Military viewed from above</title>
+  <defs>
+    <linearGradient id="fuselage">
+      <stop stop-color="#cad5e1"/>
+      <stop offset=".24" stop-color="#fafcff"/>
+      <stop offset=".46" stop-color="#fff"/>
+      <stop offset=".67" stop-color="#f4f6f9"/>
+      <stop offset="1" stop-color="#cbd6e2"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0%" y2="100%">
+      <stop stop-color="#4c5a6e"/>
+      <stop offset=".42" stop-color="#233041"/>
+      <stop offset="1" stop-color="#101823"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".38" stop-color="#fafcff"/>
+      <stop offset="1" stop-color="#d9e3ed"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#394857" stroke-opacity=".55" stroke-width="4" stroke-linejoin="round">
+    <path fill="url(#metal)" d="M98 150L44 212V226L120 211 196 226V212L142 150Z"/>
+    <path fill="url(#metal)" d="M120 39L87 92 19 152V171L120 153 221 171V152L153 92Z"/>
+    <path fill="url(#glass)" d="M88 188H152L148 233H126L120 216 114 233H92Z"/>
+    <path fill="url(#fuselage)" d="M84 94L104 81V213H84Z M156 94L136 81V213H156Z"/>
+    <path fill="url(#fuselage)" d="M120 7Q94 55 101 127L113 212H127L139 127Q146 55 120 7Z"/>
+    <path fill="url(#glass)" stroke="none" d="M120 48C102 62 110 98 120 105C130 98 138 62 120 48Z"/>
+    <path fill="#ffffff" d="M91 154L65 207 88 199ZM149 154L175 207 152 199Z"/>
+  </g>
+</svg>

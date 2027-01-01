@@ -60,3 +60,21 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Local signing, build products, and design experiments
+/Local.xcconfig
+/work/
+/outputs/
+.DS_Store
+DerivedData/
+build/
+*.app/
+*.appex/
+*.xcarchive/
+*.xcuserstate
+*.log
+*.p12
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*

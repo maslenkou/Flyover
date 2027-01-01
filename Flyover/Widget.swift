@@ -1,0 +1,72 @@
+import SwiftUI
+import WidgetKit
+import AppIntents
+
+struct RefreshFlight: AppIntent {
+    static var title: LocalizedStringResource = "Refresh nearby flight"
+    static var isDiscoverable: Bool { false }
+
+    func perform() async throws -> some IntentResult {
+        WidgetCenter.shared.reloadTimelines(ofKind: "FlyoverWidget")
+        return .result()
+    }
+}
+
+extension Reading: TimelineEntry {}
+
+struct Provider: TimelineProvider {
+    func placeholder(in context: Context) -> Reading { .example }
+    func getSnapshot(in context: Context, completion: @escaping (Reading) -> Void) {
+        completion(.example)
+    }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<Reading>) -> Void) {
+        Task { @MainActor in
+            let entry: Reading
+            var refreshInterval: TimeInterval = 3600
+            do {
+                let position = try await Locator().locate(prompt: false)
+                entry = await Reading.load(at: position)
+                try? entry.share()
+            } catch {
+                entry = Reading.latest() ?? Reading(message: error.localizedDescription)
+                refreshInterval = 300
+            }
+            completion(Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(refreshInterval))))
+        }
+    }
+}
+
+@main
+struct FlyoverWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "FlyoverWidget", provider: Provider()) { entry in
+            FlightCard(flight: entry)
+                .overlay(alignment: .topTrailing) {
+                    Button(intent: RefreshFlight()) {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 24, height: 24)
+                            .background(.black.opacity(0.42), in: Circle())
+                            .frame(width: 32, height: 32)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Refresh nearby flight")
+                    .padding(8)
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    if entry.message == nil {
+                        Text(entry.date, style: .time).font(.caption2).foregroundStyle(.white)
+                            .padding(4).background(.black.opacity(0.45), in: Capsule()).padding(12)
+                    }
+                }
+                .containerBackground(.clear, for: .widget)
+        }
+        .configurationDisplayName("Flyover")
+        .description("The nearest aircraft and its last reported position.")
+        .supportedFamilies([.systemMedium])
+        .contentMarginsDisabled()
+        .containerBackgroundRemovable(false)
+    }
+}

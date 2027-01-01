@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="250" viewBox="0 0 240 250" role="img" aria-labelledby="title">
+  <title id="title">Helicopter viewed from above</title>
+  <defs>
+    <linearGradient id="fuselage">
+      <stop stop-color="#afb9c7"/>
+      <stop offset=".24" stop-color="#e9edf2"/>
+      <stop offset=".46" stop-color="#fff"/>
+      <stop offset=".67" stop-color="#f4f6f9"/>
+      <stop offset="1" stop-color="#aeb9c8"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0%" y2="100%">
+      <stop stop-color="#4c5a6e"/>
+      <stop offset=".42" stop-color="#233041"/>
+      <stop offset="1" stop-color="#101823"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".38" stop-color="#e8eef5"/>
+      <stop offset="1" stop-color="#9ba9bd"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#394857" stroke-opacity=".72" stroke-width="5" stroke-linejoin="round">
+    <path fill="url(#metal)" d="M79 202L120 194 161 202V214H79Z"/>
+    <path fill="url(#fuselage)" d="M103 125H137L126 236H114Z"/>
+    <path fill="url(#fuselage)" d="M120 18C74 18 68 101 91 135Q120 171 149 135C172 101 166 18 120 18Z"/>
+    <path fill="url(#glass)" stroke="none" d="M87 71Q90 29 120 29T153 71Q120 51 87 71Z"/>
+    <path fill="url(#glass)" stroke="none" d="M83 82L95 78V118L88 113ZM157 82L145 78V118L152 113Z"/>
+    <g transform="rotate(36 120 94)" fill="url(#metal)">
+      <rect x="11" y="87" width="218" height="14" rx="6"/>
+      <rect x="11" y="87" width="218" height="14" rx="6" transform="rotate(90 120 94)"/>
+    </g>
+    <circle cx="120" cy="94" r="13" fill="url(#metal)"/>
+    <path d="M106 225L134 236" stroke="#455264" stroke-width="8" stroke-linecap="round"/>
+  </g>
+</svg>
