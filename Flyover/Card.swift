@@ -19,6 +19,7 @@ struct PickAircraft: AppIntent {
 struct FlightCard: View {
     let flight: Reading
     var family: WidgetFamily = .systemMedium
+    var onSelect: ((Int) -> Void)?
     @Environment(\.colorScheme) var scheme
     private var small: Bool { family == .systemSmall }
     private var large: Bool { family == .systemLarge }
@@ -31,6 +32,7 @@ struct FlightCard: View {
         GeometryReader { proxy in
             ZStack {
                 background(width: width, height: height)
+                    .allowsHitTesting(false)
                 if let message = flight.message {
                     Label(message, systemImage: "airplane").font(.headline).padding()
                 } else if medium {
@@ -116,7 +118,7 @@ struct FlightCard: View {
                 if active {
                     card.marker.position(point).mask(fade).allowsHitTesting(false)
                 }
-                Button(intent: PickAircraft(i)) {
+                let markerLabel = Group {
                     VStack(spacing: 2) {
                         if active {
                             Color.clear.frame(width: 36, height: 36)
@@ -128,6 +130,13 @@ struct FlightCard: View {
                             .padding(.horizontal, 6).frame(height: 18)
                             .background(active ? Color.white : Color.black.opacity(0.65), in: RoundedRectangle(cornerRadius: 6))
                     }.contentShape(Rectangle())
+                }
+                Group {
+                    if let onSelect {
+                        Button { onSelect(i) } label: { markerLabel }
+                    } else {
+                        Button(intent: PickAircraft(i)) { markerLabel }
+                    }
                 }.buttonStyle(.plain).position(x: point.x, y: point.y + 10)
             }
             card.panel.padding(.horizontal, 20).padding(.bottom, 16)
@@ -189,7 +198,7 @@ struct FlightCard: View {
                 }.frame(width: 2, height: 360).rotationEffect(.degrees(heading))
             }
             aircraft.frame(width: 36, height: 36)
-        }
+        }.allowsHitTesting(false)
     }
 
     @ViewBuilder private var aircraft: some View {
