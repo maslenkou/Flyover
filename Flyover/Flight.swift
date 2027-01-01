@@ -35,6 +35,20 @@ struct Route: Decodable {
     let origin, destination: Airport
 }
 
+enum AirlineDirectory {
+    // Virtual Radar Server standing-data, airlines/schema-01 (CC0).
+    static let names: [String: String] = {
+        guard let url = Bundle.main.url(forResource: "Airlines", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
+    }()
+
+    static func name(for callsign: String) -> String? {
+        guard callsign.range(of: "^[A-Z]{3}[0-9]", options: .regularExpression) != nil else { return nil }
+        return names[String(callsign.prefix(3))]
+    }
+}
+
 struct StandingRoute: Decodable {
     struct Stop: Decodable {
         let icao: String
@@ -47,11 +61,13 @@ struct StandingRoute: Decodable {
     }
 
     let callsign: String
+    let airline_code: String?
     let _airports: [Stop]
 
     var route: Route? {
         guard _airports.count == 2 else { return nil }
-        return Route(airline: nil, origin: _airports[0].airport, destination: _airports[1].airport)
+        let name = airline_code.flatMap { AirlineDirectory.names[$0.uppercased()] }
+        return Route(airline: name.map(Route.Airline.init), origin: _airports[0].airport, destination: _airports[1].airport)
     }
 }
 
@@ -258,7 +274,7 @@ struct Reading: Codable {
         let distance = meters < 500 ? "<1 km" : "\(Int((meters / 1000).rounded())) km"
         let approximate = location.horizontalAccuracy > 3000 || abs(location.timestamp.timeIntervalSinceNow) >= 300
         let phase = FlightPhase.infer(rate: plane.verticalRate, position: position, route: match)
-        let operatorName = match?.airline?.name ?? (plane.callsign.hasPrefix("RYR") ? "Ryanair" : nil)
+        let operatorName = match?.airline?.name ?? AirlineDirectory.name(for: plane.callsign)
         return await Reading(phase: phase, date: observed, approximate: approximate, airline: operatorName ?? plane.t ?? "Aircraft",
             callsign: plane.callsign.isEmpty ? plane.r ?? "Unknown" : plane.callsign,
             from: match?.origin.code ?? "", to: match?.destination.code ?? "",

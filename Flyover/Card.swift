@@ -53,7 +53,7 @@ struct FlightCard: View {
     var details: some View {
         ZStack {
             VStack {
-                HStack {
+                HStack(alignment: .firstTextBaseline) {
                     Text(flight.airline).font(.system(size: 14, weight: .semibold))
                     Spacer(minLength: 4)
                     if let url = flight.trackingURL {
