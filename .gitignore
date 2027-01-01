@@ -78,3 +78,6 @@ build/
 *.provisionprofile
 .env
 .env.*
+
+# Local agent instructions
+/AGENTS.md
