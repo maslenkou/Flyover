@@ -53,6 +53,16 @@ struct Provider: TimelineProvider {
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<Reading>) -> Void) {
         Task { @MainActor in
+            let defaults = UserDefaults.standard
+            if context.family == .systemLarge,
+               let index = defaults.object(forKey: "pendingAircraft") as? Int {
+                defaults.removeObject(forKey: "pendingAircraft")
+                if var cached = Reading.latest(large: true), (0...(cached.nearby?.count ?? 0)).contains(index) {
+                    cached.selectedIndex = index
+                    completion(Timeline(entries: [cached], policy: .after(cached.date.addingTimeInterval(3600))))
+                    return
+                }
+            }
             let entry: Reading
             var refreshInterval: TimeInterval = 3600
             do {
@@ -63,6 +73,7 @@ struct Provider: TimelineProvider {
                 entry = Reading.latest() ?? Reading(message: error.localizedDescription)
                 refreshInterval = 300
             }
+            if context.family == .systemLarge { try? entry.share(large: true) }
             completion(Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(refreshInterval))))
         }
     }
@@ -72,7 +83,7 @@ struct Provider: TimelineProvider {
 struct FlyoverWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "FlyoverWidget", provider: Provider()) { entry in
-            FlightCard(flight: entry)
+            WidgetContent(entry: entry)
                 .overlay(alignment: .topTrailing) {
                     Toggle(isOn: false, intent: RefreshFlight()) {
                         Text("Refresh nearby flight")
@@ -80,18 +91,27 @@ struct FlyoverWidget: Widget {
                     .toggleStyle(RefreshStyle())
                     .padding(8)
                 }
-                .overlay(alignment: .bottomTrailing) {
-                    if entry.message == nil {
-                        Text(entry.date, style: .time).font(.caption2).foregroundStyle(.white)
-                            .padding(4).background(.black.opacity(0.45), in: Capsule()).padding(12)
-                    }
-                }
                 .containerBackground(.clear, for: .widget)
         }
         .configurationDisplayName("Flyover")
-        .description("The nearest aircraft and its last reported position.")
-        .supportedFamilies([.systemMedium])
+        .description("Explore nearby aircraft and their routes.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
         .containerBackgroundRemovable(false)
+    }
+}
+
+private struct WidgetContent: View {
+    @Environment(\.widgetFamily) var family
+    let entry: Reading
+
+    var body: some View {
+        FlightCard(flight: entry, family: family)
+            .overlay(alignment: .bottomTrailing) {
+                if family == .systemMedium && entry.message == nil {
+                    Text(entry.date, style: .time).font(.caption2).foregroundStyle(.white)
+                        .padding(4).background(.black.opacity(0.45), in: Capsule()).padding(12)
+                }
+            }
     }
 }

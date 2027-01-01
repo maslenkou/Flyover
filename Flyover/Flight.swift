@@ -165,22 +165,26 @@ struct Reading: Codable {
     var altitude = ""
     var heading: Double?
     var mapData: Data?
+    var darkMapData: Data?
+    var mapPoint: CGPoint?
+    var nearby: [Reading]?
+    var selectedIndex: Int?
     var map: NSImage? { mapData.flatMap { NSImage(data: $0) } }
 
-    private static var snapshotURL: URL? {
+    private static func snapshotURL(large: Bool) -> URL? {
         guard let group = Bundle.main.object(forInfoDictionaryKey: "FlyoverGroup") as? String else { return nil }
         return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
-            .appendingPathComponent("LatestFlight.plist")
+            .appendingPathComponent(large ? "LargeFlight.plist" : "LatestFlight.plist")
     }
 
-    func share() throws {
-        guard message == nil, let url = Self.snapshotURL else { return }
+    func share(large: Bool = false) throws {
+        guard message == nil, let url = Self.snapshotURL(large: large) else { return }
         let data = try PropertyListEncoder().encode(self)
         try data.write(to: url, options: .atomic)
     }
 
-    static func latest() -> Reading? {
-        guard let url = snapshotURL, let data = try? Data(contentsOf: url),
+    static func latest(large: Bool = false) -> Reading? {
+        guard let url = snapshotURL(large: large), let data = try? Data(contentsOf: url),
               let flight = try? PropertyListDecoder().decode(Self.self, from: data),
               (0...3600).contains(-flight.date.timeIntervalSinceNow) else { return nil }
         return flight
@@ -236,18 +240,35 @@ struct Reading: Codable {
         return (localWidth + regionalWidth) / 344
     }
 
-    static func background(_ position: CLLocationCoordinate2D, distance: CLLocationDistance) async -> NSImage? {
+    // One map covers all three crops. The nearest plane sits at (276, 102).
+    static func background(_ rect: MKMapRect, dark: Bool) async -> Data? {
         let options = MKMapSnapshotter.Options()
-        let scale = MKMapPointsPerMeterAtLatitude(position.latitude) * mapMetersPerPoint(distance: distance)
-        let point = MKMapPoint(position)
-        options.mapRect = MKMapRect(x: point.x - 276 * scale, y: point.y - 84 * scale,
-                                    width: 344 * scale, height: 164 * scale)
-        options.size = CGSize(width: 344, height: 164)
-        options.appearance = NSAppearance(named: .aqua)
+        options.mapRect = rect
+        options.size = CGSize(width: 432, height: 344)
+        options.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         let configuration = MKStandardMapConfiguration(emphasisStyle: .default)
         configuration.pointOfInterestFilter = .excludingAll
         options.preferredConfiguration = configuration
-        return try? await MKMapSnapshotter(options: options).start().image
+        guard let snapshot = try? await MKMapSnapshotter(options: options).start(),
+              let data = snapshot.image.tiffRepresentation,
+              let bitmap = NSBitmapImageRep(data: data) else { return nil }
+        return bitmap.representation(using: .jpeg, properties: [.compressionFactor: 0.9])
+    }
+
+    typealias Candidate = (plane: Aircraft, position: CLLocation, meters: Double)
+
+    static func visibleFlights(_ candidates: [Candidate], rect: MKMapRect) -> [(Candidate, CGPoint)] {
+        var visible: [(Candidate, CGPoint)] = []
+        for candidate in candidates {
+            let projected = MKMapPoint(candidate.position.coordinate)
+            let x = (projected.x - rect.minX) * 432 / rect.width - 88
+            let y = (projected.y - rect.minY) * 344 / rect.height
+            guard (38...306).contains(x), (30...145).contains(y), x < 264 || y > 68 else { continue }
+            guard !visible.contains(where: { abs($0.1.x - x) < 80 && abs($0.1.y - y) < 76 }) else { continue }
+            visible.append((candidate, CGPoint(x: x, y: y)))
+            if visible.count == 3 { break }
+        }
+        return visible
     }
 
     static func load(at location: CLLocation) async -> Reading {
@@ -265,22 +286,50 @@ struct Reading: Codable {
             let position = CLLocation(latitude: lat, longitude: lon)
             return (aircraft, position, position.distance(from: location))
         }
-        guard let (plane, position, meters) = candidates.min(by: { $0.2 < $1.2 }) else {
-            return Reading(message: "No aircraft nearby")
+        let sorted = candidates.sorted { $0.2 < $1.2 }
+        guard let nearest = sorted.first else { return Reading(message: "No aircraft nearby") }
+        let coordinate = nearest.1.coordinate
+        let scale = MKMapPointsPerMeterAtLatitude(coordinate.latitude) * mapMetersPerPoint(distance: nearest.2)
+        let point = MKMapPoint(coordinate)
+        let rect = MKMapRect(x: point.x - 276 * scale, y: point.y - 102 * scale,
+                             width: 432 * scale, height: 344 * scale)
+        async let light = background(rect, dark: false)
+        async let dark = background(rect, dark: true)
+        let visible = visibleFlights(sorted, rect: rect)
+        let now = Date()
+        var flights = Array(repeating: Reading(), count: visible.count)
+        await withTaskGroup(of: (Int, Reading).self) { group in
+            for (index, item) in visible.enumerated() {
+                group.addTask {
+                    var flight = await describe(item.0, relativeTo: location, at: now)
+                    flight.mapPoint = item.1
+                    return (index, flight)
+                }
+            }
+            for await (index, flight) in group { flights[index] = flight }
         }
-        let observed = Date().addingTimeInterval(-(plane.seen_pos ?? 0))
-        async let snapshot = background(position.coordinate, distance: meters)
+        guard var result = flights.first else { return Reading(message: "No aircraft nearby") }
+        result.nearby = Array(flights.dropFirst())
+        result.mapData = await light
+        result.darkMapData = await dark
+        return result
+    }
+
+    static func describe(_ candidate: Candidate, relativeTo location: CLLocation, at now: Date) async -> Reading {
+        let (plane, position, meters) = candidate
+        let center = location.coordinate
+        let observed = now.addingTimeInterval(-(plane.seen_pos ?? 0))
         let match = await route(for: plane.callsign)
         let distance = meters < 500 ? "<1 km" : "\(Int((meters / 1000).rounded())) km"
         let approximate = location.horizontalAccuracy > 3000 || abs(location.timestamp.timeIntervalSinceNow) >= 300
         let phase = FlightPhase.infer(rate: plane.verticalRate, position: position, route: match)
         let operatorName = match?.airline?.name ?? AirlineDirectory.name(for: plane.callsign)
-        return await Reading(phase: phase, date: observed, approximate: approximate, airline: operatorName ?? plane.t ?? "Aircraft",
+        return Reading(phase: phase, date: observed, approximate: approximate, airline: operatorName ?? plane.t ?? "Aircraft",
             callsign: plane.callsign.isEmpty ? plane.r ?? "Unknown" : plane.callsign,
             from: match?.origin.code ?? "", to: match?.destination.code ?? "",
             origin: match?.origin.city ?? "", destination: match?.destination.city ?? "",
             distance: (approximate ? "≈" : "") + distance + " " + bearing(center, position.coordinate),
-            altitude: Int(plane.alt_baro ?? 0).formatted() + " ft", heading: plane.track, mapData: snapshot?.tiffRepresentation, aircraftID: plane.hex, marker: plane.marker)
+            altitude: Int(plane.alt_baro ?? 0).formatted() + " ft", heading: plane.track, aircraftID: plane.hex, marker: plane.marker)
     }
 }
 
