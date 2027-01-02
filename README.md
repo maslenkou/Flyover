@@ -35,6 +35,8 @@ Flyover sends rounded coordinates and aircraft callsigns to [ADSB.lol](https://a
 
 [Privacy policy](https://maslenkou.com/flyover/privacy) · [Support](https://maslenkou.com/flyover/support)
 
+If you enjoy Flyover, consider [supporting ADSB.lol on GitHub Sponsors](https://github.com/sponsors/iakat) to help keep the flight data available.
+
 ## License
 
 Flyover is available under the [MIT License](LICENSE).
