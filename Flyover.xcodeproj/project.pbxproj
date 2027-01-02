@@ -52,6 +52,10 @@
 				<string>macosx</string>
 				<key>SWIFT_VERSION</key>
 				<string>5.0</string>
+				<key>DEBUG_INFORMATION_FORMAT</key>
+				<string>dwarf-with-dsym</string>
+				<key>GCC_GENERATE_DEBUGGING_SYMBOLS</key>
+				<string>YES</string>
 			</dict>
 			<key>isa</key>
 			<string>XCBuildConfiguration</string>
@@ -257,6 +261,7 @@
 				<string>0A11B5E9787A4B9A893141EB</string>
 				<string>103781B868074B679B69E8FB</string>
 				<string>6D42B9D2C6EE4846B88EA102</string>
+				<string>6D42B9D2C6EE4846B88EA112</string>
 			</array>
 			<key>isa</key>
 			<string>PBXResourcesBuildPhase</string>
@@ -283,6 +288,7 @@
 				<string>BC77FDD2E2AAC13F87CA018F</string>
 				<string>390F762AFCEC4FB4BBE683E7</string>
 				<string>6D42B9D2C6EE4846B88EA101</string>
+				<string>6D42B9D2C6EE4846B88EA111</string>
 			</array>
 			<key>isa</key>
 			<string>PBXGroup</string>
@@ -342,6 +348,10 @@
 				<string>com.ruslanmaslenkou.Flyover</string>
 				<key>PRODUCT_NAME</key>
 				<string>Flyover</string>
+				<key>DEBUG_INFORMATION_FORMAT</key>
+				<string>dwarf-with-dsym</string>
+				<key>GCC_GENERATE_DEBUGGING_SYMBOLS</key>
+				<string>YES</string>
 			</dict>
 			<key>isa</key>
 			<string>XCBuildConfiguration</string>
@@ -565,6 +575,7 @@
 				<string>4C88F652229E49B7AE65ECB2</string>
 				<string>EB8C518B0E11452785B29208</string>
 				<string>A98DFFEDB7A3473DB8863414</string>
+				<string>6D42B9D2C6EE4846B88EA113</string>
 			</array>
 			<key>isa</key>
 			<string>PBXResourcesBuildPhase</string>
@@ -599,6 +610,10 @@
 				<key>PRODUCT_NAME</key>
 				<string>FlyoverWidget</string>
 				<key>SKIP_INSTALL</key>
+				<string>YES</string>
+				<key>DEBUG_INFORMATION_FORMAT</key>
+				<string>dwarf-with-dsym</string>
+				<key>GCC_GENERATE_DEBUGGING_SYMBOLS</key>
 				<string>YES</string>
 			</dict>
 			<key>isa</key>
@@ -721,6 +736,31 @@
 			<string>PBXBuildFile</string>
 			<key>fileRef</key>
 			<string>6D42B9D2C6EE4846B88EA101</string>
+		</dict>
+		<key>6D42B9D2C6EE4846B88EA111</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>text.xml</string>
+			<key>path</key>
+			<string>Flyover/PrivacyInfo.xcprivacy</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>6D42B9D2C6EE4846B88EA112</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+			<key>fileRef</key>
+			<string>6D42B9D2C6EE4846B88EA111</string>
+		</dict>
+		<key>6D42B9D2C6EE4846B88EA113</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+			<key>fileRef</key>
+			<string>6D42B9D2C6EE4846B88EA111</string>
 		</dict>
 	</dict>
 	<key>rootObject</key>

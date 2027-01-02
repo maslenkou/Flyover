@@ -174,7 +174,7 @@ struct Reading: Codable {
     private static func snapshotURL(large: Bool) -> URL? {
         guard let group = Bundle.main.object(forInfoDictionaryKey: "FlyoverGroup") as? String else { return nil }
         return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
-            .appendingPathComponent(large ? "LargeFlight.plist" : "LatestFlight.plist")
+            .appendingPathComponent(large ? "LargeFlight-vrs.plist" : "LatestFlight-vrs.plist")
     }
 
     func share(large: Bool = false) throws {
@@ -219,19 +219,11 @@ struct Reading: Codable {
     }
 
     static func route(for code: String) async -> Route? {
-        struct Lookup: Decodable {
-            struct Result: Decodable { let flightroute: Route }
-            let response: Result
-        }
         guard code.range(of: "^[A-Z0-9]{3,10}$", options: .regularExpression) != nil,
-              let url = URL(string: "https://api.adsbdb.com/v0/callsign/" + code) else { return nil }
-        let lookup: Lookup? = try? await get(url)
-        if let route = lookup?.response.flightroute { return route }
-        let base = "https://vrs-standing-data.adsb.lol/routes/"
-        guard let backup = URL(string: base + String(code.prefix(2)) + "/" + code + ".json") else { return nil }
-        let record: StandingRoute? = try? await get(backup)
-        guard record?.callsign == code else { return nil }
-        return record?.route
+              let url = URL(string: "https://vrs-standing-data.adsb.lol/routes/\(code.prefix(2))/\(code).json"),
+              let record: StandingRoute = try? await get(url),
+              record.callsign == code else { return nil }
+        return record.route
     }
 
     static func mapMetersPerPoint(distance: CLLocationDistance) -> Double {

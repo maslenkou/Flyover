@@ -31,7 +31,9 @@ Open `Flyover.xcodeproj` in Xcode. Select your development team for both the **F
 
 ## Data and privacy
 
-Flyover sends rounded coordinates to [ADSB.lol](https://adsb.lol/) to find nearby aircraft. It looks up routes by callsign using [ADSBdb](https://www.adsbdb.com/) and ADSB.lol. Maps come from Apple Maps. Airline names also come from the [Virtual Radar Server airline directory](https://github.com/vradarserver/standing-data/tree/main/airlines/schema-01) (CC0).
+Flyover sends rounded coordinates and aircraft callsigns to [ADSB.lol](https://adsb.lol/) for nearby flights and route estimates. Flight positions © ADSB.lol contributors ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)). Routes and airline names come from [Virtual Radar Server](https://github.com/vradarserver/standing-data) (CC0). Maps by Apple.
+
+[Privacy policy](https://maslenkou.com/flyover/privacy) · [Support](https://maslenkou.com/flyover/support)
 
 ## License
 

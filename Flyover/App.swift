@@ -123,8 +123,9 @@ struct Setup: View {
                 .popover(isPresented: $showingPrivacy) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Data and privacy").font(.headline)
-                        Text("Flyover sends rounded coordinates to [ADSB.lol](https://adsb.lol/) and looks up routes by callsign with [ADSBdb](https://www.adsbdb.com/) and ADSB.lol.")
-                        Text("The widget can show the last flight saved on this Mac for up to an hour. Map data by Apple.")
+                        Text("Flyover sends rounded coordinates and aircraft callsigns to [ADSB.lol](https://adsb.lol/) to find nearby flights and look up routes.")
+                        Text("Flight positions © ADSB.lol contributors ([ODbL](https://opendatacommons.org/licenses/odbl/1-0/)). Routes and airlines from [Virtual Radar Server](https://github.com/vradarserver/standing-data) (CC0). Maps by Apple.")
+                        Link("Privacy policy", destination: URL(string: "https://maslenkou.com/flyover/privacy")!)
                         Text("Select a plane in the large preview to see its details.")
                     }.frame(width: 280, alignment: .leading).padding(20)
                 }
